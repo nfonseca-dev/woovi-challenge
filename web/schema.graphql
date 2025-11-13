@@ -1,0 +1,208 @@
+"""Exposes a URL that specifies the behaviour of this scalar."""
+directive @specifiedBy(
+  """The URL that specifies the behaviour of this scalar."""
+  url: String!
+) on SCALAR
+
+type AccountConnection {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection."""
+  edges: [AccountEdge]!
+}
+
+"""A Relay edge containing a `Account` and its cursor."""
+type AccountEdge {
+  """The item at the end of the edge"""
+  node: AccountType
+
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+input AccountMutationInput {
+  ownerId: ID!
+  balance: Decimal
+  clientMutationId: String
+}
+
+type AccountMutationPayload {
+  account: AccountType
+  clientMutationId: String
+}
+
+type AccountType implements Node {
+  """The ID of the object"""
+  id: ID!
+  owner: UserType!
+  balance: Decimal!
+  createdAt: Date!
+  sentTransactions(offset: Int, before: String, after: String, first: Int, last: Int): TransactionTypeConnection!
+  receivedTransactions(offset: Int, before: String, after: String, first: Int, last: Int): TransactionTypeConnection!
+}
+
+type ChatSubscription {
+  event: String
+}
+
+input CreateUserMutationInput {
+  email: String!
+  password: String!
+  dateOfBirth: Date!
+  clientMutationId: String
+}
+
+type CreateUserMutationPayload {
+  user: UserType
+  clientMutationId: String
+}
+
+"""
+The `Date` scalar type represents a Date
+value as specified by
+[iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+"""
+scalar Date
+
+"""The `Decimal` scalar type represents a python Decimal."""
+scalar Decimal
+
+"""
+The `GenericScalar` scalar type represents a generic
+GraphQL scalar value that could be:
+String, Boolean, Int, Float, List or Object.
+"""
+scalar GenericScalar
+
+type Mutation {
+  createUserMutation(input: CreateUserMutationInput!): CreateUserMutationPayload
+  createAccount(input: AccountMutationInput!): AccountMutationPayload
+  createTransaction(amount: Decimal!, receiverId: ID!, senderId: ID!): TransactionMutation
+
+  """Obtain JSON Web Token mutation"""
+  tokenAuth(email: String!, password: String!): ObtainJSONWebToken
+  verifyToken(token: String): Verify
+  refreshToken(refreshToken: String): Refresh
+  revokeToken(refreshToken: String): Revoke
+  sendMessage(room: String!, text: String!): SendMessage
+}
+
+"""An object with an ID"""
+interface Node {
+  """The ID of the object"""
+  id: ID!
+}
+
+"""Obtain JSON Web Token mutation"""
+type ObtainJSONWebToken {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+"""
+The Relay compliant `PageInfo` type, containing data necessary to paginate this connection.
+"""
+type PageInfo {
+  """When paginating forwards, are there more items?"""
+  hasNextPage: Boolean!
+
+  """When paginating backwards, are there more items?"""
+  hasPreviousPage: Boolean!
+
+  """When paginating backwards, the cursor to continue."""
+  startCursor: String
+
+  """When paginating forwards, the cursor to continue."""
+  endCursor: String
+}
+
+type Query {
+  transactions(before: String, after: String, first: Int, last: Int): TransactionConnection
+  accounts(before: String, after: String, first: Int, last: Int): AccountConnection
+  users: [UserType]
+}
+
+type Refresh {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}
+
+type Revoke {
+  revoked: Int!
+}
+
+type SendMessage {
+  ok: Boolean
+}
+
+type Subscription {
+  chatSub(room: String): ChatSubscription
+  transactionNotification(userId: ID): TransactionNotificationSubscription
+}
+
+type TransactionConnection {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection."""
+  edges: [TransactionEdge]!
+}
+
+"""A Relay edge containing a `Transaction` and its cursor."""
+type TransactionEdge {
+  """The item at the end of the edge"""
+  node: TransactionType
+
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+type TransactionMutation {
+  ok: Boolean
+  transaction: TransactionType
+}
+
+type TransactionNotificationSubscription {
+  transaction: TransactionType
+}
+
+type TransactionType implements Node {
+  """The ID of the object"""
+  id: ID!
+  amount: Decimal!
+  sender: AccountType!
+  receiver: AccountType!
+  createdAt: Date!
+}
+
+type TransactionTypeConnection {
+  """Pagination data for this connection."""
+  pageInfo: PageInfo!
+
+  """Contains the nodes in this connection."""
+  edges: [TransactionTypeEdge]!
+}
+
+"""A Relay edge containing a `TransactionType` and its cursor."""
+type TransactionTypeEdge {
+  """The item at the end of the edge"""
+  node: TransactionType
+
+  """A cursor for use in pagination"""
+  cursor: String!
+}
+
+type UserType {
+  id: ID!
+  email: String!
+}
+
+type Verify {
+  payload: GenericScalar!
+}
+

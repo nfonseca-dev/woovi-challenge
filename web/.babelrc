@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    [
+      "relay",
+      { "schema": "./schema.graphql" },
+      { "artifactDirectory": "./src/__generated__" }
+    ]
+  ]
+}
